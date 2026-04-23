@@ -18,21 +18,6 @@ This project was built as part of my portfolio to demonstrate business-style wor
 
 ---
 
-## Demo
-
-### Screenshots
-Add screenshots here once ready.
-
-- Login page
-- Applications dashboard
-- Filtered results view
-- Archived applications view
-- Follow-up sections
-
-### Video Demo
-Add a short walkthrough video here once recorded.
-
----
 
 ## Features
 
@@ -83,8 +68,6 @@ It demonstrates the kind of features common in real business applications:
 - date-based workflow logic
 - per-user data ownership
 - dashboard summaries
-
-This app is meant to feel more like a focused internal tool or SaaS-style workflow app than a toy project.
 
 ---
 
@@ -163,8 +146,8 @@ Relationship:
 
 ### 1. Clone the repository
 ```bash
-git clone YOUR_REPO_URL
-cd YOUR_REPO_NAME
+git clone (https://github.com/gogogogoasd/Job-Application-Tracker.git)
+cd Job-Application-Tracker
 ```
 2. Create and activate a virtual environment
 python -m venv venv
