@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+<h2>Application Metrics</h2>
+
+<ul>
+    <li>Total Applications: {{ total_applications }}</li>
+    <li>Saved Applications: {{ total_saved_applications }}</li>
+    <li>Applied Applications: {{ total_applied_applications }}</li>
+    <li>Interviews: {{ total_interview_applications }}</li>
+    <li>Offers: {{ total_offer_applications }}</li>
+    <li>Rejections: {{ total_rejected_applications }}</li>
+    <li>Overdue Follow-ups: {{ total_overdue_followups }}</li>
+    <li>Due Today Follow-ups: {{ total_due_today_followups }}</li>
+    <li>Upcoming Follow-ups: {{ total_upcoming_followups }}</li>
+    <li>No Follow-up date applications : {{ total_no_due_date_followups }}</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>Add Job Application</h2>
+
+<form method="POST" class="main-form">
+    <input type="hidden" name="action" value="add">
+
+    <label>Company: </label>
+    <input type="text" name="company" required>
+
+    <label>Role Title: </label>
+    <input type="text" name="role_title" required>
+
+    <label>Status: </label>
+    <select name="status">
+        <option value="Saved" selected>Saved</option>
+        <option value="Applied">Applied</option>
+        <option value="Interview">Interview</option>
+        <option value="Offer">Offer</option>
+        <option value="Rejected">Rejected</option>
+    </select>
+
+    <label>Date Applied: </label>
+    <input type="date" name="date_applied" value="{{ today }}">
+
+    <label>Follow-up Date: </label>
+    <input type="date" name="follow_up_date">
+
+    <label>Notes: </label>
+    <textarea name="notes"></textarea>
+
+    <label>Link: </label>
+    <input type="url" name="link">
+
+    <button type="submit">Add Application</button>
+</form>
+</div>
+<div class="card">
+<form class="action-form" method="GET">
+    <input type="text" name="q" placeholder="Search company or role" value="{{ search_query }}">
+
+    <select name="status">
+        <option value="">All statuses</option>
+        <option value="Saved" {% if selected_status == "Saved" %}selected{% endif %}>Saved</option>
+        <option value="Applied" {% if selected_status == "Applied" %}selected{% endif %}>Applied</option>
+        <option value="Interview" {% if selected_status == "Interview" %}selected{% endif %}>Interview</option>
+        <option value="Offer" {% if selected_status == "Offer" %}selected{% endif %}>Offer</option>
+        <option value="Rejected" {% if selected_status == "Rejected" %}selected{% endif %}>Rejected</option>
+    </select>
+
+
+    <select name="sort">
+        <option value="">Default</option>
+        <option value="company" {% if selected_sort == "company" %}selected{% endif %}>Company</option>
+        <option value="status" {% if selected_sort == "status" %}selected{% endif %}>Status</option>
+        <option value="date_applied_newest" {% if selected_sort == "date_applied_newest" %}selected{% endif %}>Date applied (newest)</option>
+        <option value="date_applied_oldest" {% if selected_sort == "date_applied_oldest" %}selected{% endif %}>Date applied (oldest)</option>
+        <option value="follow_up_soonest" {% if selected_sort == "follow_up_soonest" %}selected{% endif %}>Follow-up (soonest)</option>
+        <option value="follow_up_latest" {% if selected_sort == "follow_up_latest" %}selected{% endif %}>Follow-up (latest)</option>
+            </select>
+
+    <select name="show_archived">
+        <option value="">Active application</option>
+        <option value="1" {% if show_archived == "1" %}selected{% endif %}>Archived applications</option>
+    </select>
+
+    <button type="submit">Apply</button>
+</form>
+
+<p>Showing: {{ selected_status if selected_status   else "All applications" }}</p>
+
+    {% if not job_applications %}
+        <p>No applications match your current view.</p>
+    {% endif %}
+
+
+</div>
+
+
+<div class="card">
+<ul>
+    {% for application in job_applications %}
+<li>
+
+   <strong>Application at {{ application.company }}  for {{ application.role_title }}</strong>:
+
+
+        <p>Status: {{application.status}}</p>
+        <p>Date applied: {{ application.date_applied }}</p>
+
+        {% if application.follow_up_date %}
+        <p>Follow-up Date: {{ application.follow_up_date }}</p>
+        {% else %}
+        <p>Follow-up Date: None specified</p>
+        {% endif %}
+
+
+        {% if application.notes %}
+        <p>Notes: {{ application.notes }}</p>
+        {% else %}
+        <p>Notes: None specified</p>
+        {% endif %}
+
+        {% if application.link %}
+        <p>Link: <a href="{{ application.link }}" target="_blank">{{ application.link }}</a></p>
+        {% else %}
+        <p>Link: None specified</p>
+        {% endif %}
+
+    <!--Delete Button-->
+        <form class="action-form" method="POST">
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="application_id" value="{{ application.id }}">
+            <button type="submit">Delete</button>
+        </form>
+    <!-- eDIT BUTTON -->
+   <a href="{{ url_for('applications', status=selected_status, sort=selected_sort, q=search_query, show_archived=show_archived, edit_id=application.id) }}">
+   Edit
+</a>
+
+    {% if edit_id == application.id %}
+        <form class="main-form" method="POST">
+            <input type="hidden" name="action" value="edit">
+            <input type="hidden" name="application_id" value="{{ application.id }}">
+
+            <label>Company: </label>
+            <input type="text" name="company" value="{{ application.company }}" required>
+
+            <label>Role Title: </label>
+            <input type="text" name="role_title" value="{{ application.role_title }}" required>
+
+            <label>Status</label>
+            <select name="status">
+                <option value="Saved" {% if application.status == "Saved" %}selected{% endif %}>Saved</option>
+                <option value="Applied" {% if application.status == "Applied" %}selected{% endif %}>Applied</option>
+                <option value="Interview" {% if application.status == "Interview" %}selected{% endif %}>Interview</option>
+                <option value="Offer" {% if application.status == "Offer" %}selected{% endif %}>Offer</option>
+                <option value="Rejected" {% if application.status == "Rejected" %}selected{% endif %}>Rejected</option>
+            </select>
+
+            <label>Date Applied: </label>
+            <input type="date" name="date_applied" value="{{ application.date_applied.isoformat() if application.date_applied else '' }}" required>
+
+            <label>Follow-up Date: </label>
+            <input type="date" name="follow_up_date" value="{{ application.follow_up_date.isoformat() if application.follow_up_date else '' }}">
+
+            <label>Notes: </label>
+            <textarea name="notes">{{ application.notes or '' }}</textarea>
+
+            <label>Link: </label>
+            <input type="url" name="link" value="{{ application.link }}">
+            <button type="submit">Edit</button>
+        </form>
+{% endif %}
+<a href="{{ url_for("applications", status=selected_status, sort=selected_sort, q=search_query, show_archived=show_archived) }}">
+    Cancel
+</a>
+        <!--ARCHIVE BUTTON-->
+    {% if not application.archived %}
+    <form class="action-form" method="POST">
+        <input type="hidden" name="action" value="archive">
+        <input type="hidden" name="application_id" value="{{ application.id }}">
+
+        <button type="submit">Archive</button>
+    </form>
+
+    {% else %}
+        <!--UNARCHIVE BUTTON-->
+    <form class="action-form" method="POST">
+        <input type="hidden" name="action" value="unarchive">
+        <input type="hidden" name="application_id" value="{{ application.id }}">
+
+        <button type="submit">Unarchive</button>
+    </form>
+    {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+    </div>
+<div class="card">
+
+{% if overdue_followups %}
+        <h3>Overdue Follow-up Applications</h3>
+    <ul>
+        {% for application in overdue_followups %}
+        <li>
+            <p>Overdue application at {{ application.company }} for {{ application.role_title }}</p>
+            <p>- Follow-up date: {{ application.follow_up_date }}</p>
+            <p>- Notes: {{ application.notes }}</p>
+            <p>- Link: <a href="{{ application.link }}" target="_blank">{{ application.link }}</a></p>
+        </li>
+        {% endfor %}
+    </ul>
+{% else %}
+<p>No overdue applications</p>
+{% endif %}
+    </div>
+<div class="card">
+    {% if due_today_followups %}
+<h3>Follow-ups Due Today</h3>
+    <ul>
+    {% for application in due_today_followups %}
+    <li>
+        <p>Due today application at {{ application.company }} for {{ application.role_title }}</p>
+        <p>- Follow-up date: {{ application.follow_up_date }}</p>
+        <p>- Notes: {{ application.notes }}</p>
+        <p>- Link: <a href="{{ application.link }}" target="_blank">{{ application.link }}</a></p>
+
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>No follow-ups due today</p>
+{% endif %}
+</div>
+
+<div class="card">
+{% if upcoming_followups %}
+<h3>Upcoming Follow-ups</h3>
+    <ul>
+    {% for application in upcoming_followups %}
+    <li>
+        <p>Upcoming application at {{ application.company }} for {{ application.role_title }}</p>
+        <p>- Follow-up date: {{ application.follow_up_date }}</p>
+        <p>- Notes: {{ application.notes }}</p>
+        <p>- Link: <a href="{{ application.link }}" target="_blank">{{ application.link }}</a></p>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>No upcoming follow-ups</p>
+{% endif %}
+</div>
+
+<div class="card">
+{% if no_followup_date %}
+    <h3>No Follow-up Date Applications</h3>
+<ul>
+    {% for application in no_followup_date %}
+    <li>
+        <p>No follow-up date for application at {{ application.company }} for {{ application.role_title }}</p>
+        <p>- Notes: {{ application.notes }}</p>
+        <p>- Link: <a href="{{ application.link }}" target="_blank">{{ application.link }}</a></p>
+
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>No applications without a follow-up date</p>
+    {% endif %}
+
+
+</div>
+
+
+
+{% endblock %}
